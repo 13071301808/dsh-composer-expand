@@ -82,8 +82,9 @@ pnpm build   # tsdown: lib/index.js（ESM host）+ lib/client.js（ModuleLoader 
 ## DSH STORE 兼容与权限声明（供自动复检读取）
 
 - **Node.js**：`^22.19.0 || >=24.0.0`（见 `package.json engines`）。
-- **DSH 范围**：`>=0.1.0-rc.7 <0.3.0`；逐版本结论见 `package.json → dsh.compatibility.dshReleases`，官方最新三版（当前 `0.2.1-alpha.1 / alpha.2 / alpha.3`，另前瞻声明 `alpha.4`）均为 `compatible`。
-- **`dshOperations` 诚实声明为 `unknown`**：尚未提供一次性 Profile 的安装/启动/卸载/回滚证据，不虚构 `passed`。
+- **DSH 范围**：`engines.dsh` 与 `dsh.compatibility.dsh` 均为 `>=0.1.0-rc.7 <0.3.0`。商城按 `dsh.compatibility.dshReleases` 匹配宿主的完整版本。
+- **Profile 验收**：2026-11-27 在 Windows、Node.js `24.22.3` 上，分别为 DSH `0.2.2-rc.5` 和 `0.2.3-alpha.2` 设置独立的临时 `DSH_HOME`。通过 `dsh plugin --profile web add ./` 安装本地源码，启动 Web 并验证输入框可展开、刷新保留展开状态、可再次收起。运行 `dsh plugin --profile web remove dsh-composer-expand` 后，`dsh --profile web --dump-config` 中的 `composer-expand` 入口已移除。独立回滚尚未验证。
+- **待验版本**：公开 npm 包 DSH `0.2.3-alpha.1` 在加载插件前因 `@deepseek-ai/cordis-plugin-loader@1.1.0` 缺少 `EntryValidationError` 导出而退出，该版兼容性和操作结果记录为 `unknown`。
 - **依赖**：`peerDependencies` 仅 `@deepseek-ai/cordis ^4.0.1` 与 `react ^18.2.0`（由 harness 提供，不打包）；客户端仅使用官方 `slots`、`locale` 服务，`dsh.client.inject` 仅声明 `@deepseek-ai/dsh-client-ui-conversation`；无 `preinstall/install/postinstall/prepare` 生命周期脚本。
 - **权限**：无文件、无网络、无命令、无凭据访问；仅写浏览器 `localStorage[dsh-composer-expand:expanded]`（插件私有展开状态），以及对 `[data-conversation-scroll]` / `[data-composer-seat]` 的 DOM class 与 capture 阶段 keydown 监听。无外部服务、无 host 命令、无 LLM 调用、不写会话日志。
 - **Entry IDs**：仅新增自有 ID —— Bundle Patch 插入 `composer-expand`，客户端 `slots.register` 为 `conversation.input.right / composer-expand`；不替换、不禁用任何 `@deepseek-ai/*` 官方包或受保护 entry。
